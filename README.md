@@ -20,6 +20,7 @@
 
 ```
 提审交付工具/
+├── 安装依赖.bat              ← 首次安装依赖（Windows，在项目根目录双击）
 ├── 启动创作者主机.bat        ← 创作者电脑（Windows）双击启动
 ├── 启动接收端.bat            ← 接收电脑（Windows）双击启动
 ├── 启动创作者主机.command     ← 创作者电脑（macOS）双击启动
@@ -28,43 +29,61 @@
 ├── docs/
 │   ├── 开发说明.md            ← 架构、数据模型、API、存储位置
 │   └── 测试记录.md            ← 测试环境、覆盖范围、结果、未验证项
-├── server/                   ← 创作者主服务（完整源代码 + 已装好的依赖）
+├── server/                   ← 创作者主服务（完整源代码，不含 node_modules）
+│   ├── package.json          ← 主服务依赖清单
+│   ├── package-lock.json     ← 锁定依赖版本（供 npm ci 使用）
 │   ├── src/server.js         ← 主程序（API、配对、版本快照、交付引擎）
 │   ├── src/store.js          ← 持久化存储（JSON 原子写入）
 │   ├── src/util.js           ← 工具（哈希、路径安全、文件类型）
 │   ├── public/index.html     ← 创作者页面（主界面）
 │   ├── public/join.html      ← 手机/笔记本配对页面
-│   ├── public/review.html    ← 审核页面（移动端适配）
-│   └── node_modules/         ← 依赖已打包，用户无需 npm install
-├── receiver/                 ← 接收端（拷到接收电脑上即可独立运行）
+│   └── public/review.html    ← 审核页面（移动端适配）
+├── receiver/                 ← 接收端（完整源代码，不含 node_modules）
+│   ├── package.json          ← 接收端依赖清单
+│   ├── package-lock.json     ← 锁定依赖版本（供 npm ci 使用）
 │   ├── src/receiver.js       ← 接收端程序（配对、收文件、校验、记录）
-│   ├── public/index.html     ← 接收端页面
-│   └── node_modules/         ← 依赖已打包
+│   └── public/index.html     ← 接收端页面
 └── tests/
     ├── e2e.js                ← 端到端测试（47 项断言）
     ├── negative.js           ← 负面路径测试（8 项断言）
     └── verify-persistence.js ← 重启持久化测试（9 项断言）
 ```
 
-唯一的外部依赖：电脑上装有 **Node.js 18 以上版本**（https://nodejs.org ，下载 LTS 版一路下一步）。项目本身的依赖已经打包在 node_modules 里，**不需要运行 npm install**。
+唯一的外部依赖：电脑上装有 **Node.js 18 以上版本**（https://nodejs.org ，下载 LTS 版一路下一步）。从 GitHub 获取源码的用户，首次使用前必须安装依赖（见下面「首次安装依赖」）。
 
-## 2. 启动方法
+## 2. 首次安装与启动方法
+
+### 首次安装依赖（从 GitHub 获取源码的用户首次使用前必做）
+
+`server` 和 `receiver` 目录都不含 `node_modules`，首次启动前需先安装依赖（电脑需已安装 Node.js 18+）。正常使用只需安装一次；依赖清单有更新时需重新安装。
+
+**Windows：** 在项目根目录双击 `安装依赖.bat`。脚本会检查 Node.js，然后依次进入 `server` 和 `receiver` 执行 `npm install`。
+
+**使用锁文件安装（npm ci）：** 在项目根目录的终端中依次执行（Windows 和 macOS 终端均可）：
+
+```sh
+npm --prefix ./server ci
+npm --prefix ./receiver ci
+```
+
+两种方式选一种即可。
 
 ### 创作者电脑（主服务，Windows）
+首次使用请先完成上面的「首次安装依赖」。
 1. 双击 `启动创作者主机.bat`
 2. 浏览器自动打开创作者页面（http://localhost:8600）
 3. 第一次使用，页面会引导你选择**工作区文件夹**，以后所有项目都放在里面
 4. 使用时保持黑色命令行窗口开着，关掉窗口服务就停止
 
 ### 接收电脑（笔记本，Windows）
-1. 把整个 `receiver` 文件夹（或直接拷整个项目目录）复制到这台电脑
-2. 双击 `启动接收端.bat`
+1. 把**整个项目目录**复制到这台电脑（启动脚本和 `安装依赖.bat` 都在项目根目录，不要只拷 `receiver` 子文件夹），然后在接收电脑上按上面「首次安装依赖」安装依赖。即使目录里带有其它系统装好的 `node_modules`，也建议重新安装；只使用接收端时，可在项目根目录执行 `npm --prefix ./receiver ci`
+2. 在项目根目录双击 `启动接收端.bat`
 3. 浏览器自动打开接收页面（http://localhost:8700），页面上会显示本机地址（如 `192.168.x.x:8700`）和保存位置
 
 ### 手机（审核用）
 不需要装任何东西，用浏览器参与审核（见下面使用说明第 3 步）。
 
-> macOS 用户：双击对应 `.command` 文件（首次可能需要在「系统设置 → 隐私与安全性」里允许打开）。
+> macOS 用户：先按上面「首次安装依赖」在终端安装依赖，再双击对应 `.command` 文件（首次可能需要在「系统设置 → 隐私与安全性」里允许打开）。
 
 ## 3. 用户使用说明
 
